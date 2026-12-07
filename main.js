@@ -1,4 +1,4 @@
-import './stijl.css'
+import './style.css'
 
 const KEY = 'leeslijst'
 let boeken = JSON.parse(localStorage.getItem(KEY) || '[]')
