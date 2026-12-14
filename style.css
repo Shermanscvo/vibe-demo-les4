@@ -14,3 +14,4 @@ li em { color: #6b7280; font-size: .9rem; }
 li.klaar strong { text-decoration: line-through; color: #9ca3af; }
 .weg { background: none; color: #9ca3af; font-size: 1.4rem; padding: 0 6px; }
 footer { margin-top: 32px; color: #9ca3af; font-size: .85rem; text-align: center; }
+.fout { background: #fde8dd; color: #8a3410; padding: 10px 12px; border-radius: 8px; }

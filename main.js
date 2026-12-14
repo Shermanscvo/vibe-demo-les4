@@ -1,19 +1,37 @@
 import './style.css'
 
-const KEY = 'leeslijst'
-let boeken = JSON.parse(localStorage.getItem(KEY) || '[]')
-if (boeken.length === 0) {
-  boeken = [
-    { titel: 'De avonden', auteur: 'Gerard Reve', gelezen: true },
-    { titel: 'Het smelt', auteur: 'Lize Spit', gelezen: false },
-  ]
-}
+// De leeslijst staat nu in een databank (Neon Postgres via Vercel),
+// niet meer in localStorage. De browser praat met /api/boeken.
+const API = '/api/boeken'
+let boeken = []
+let fout = ''
 
 const app = document.querySelector('#app')
 
-function bewaar() {
-  localStorage.setItem(KEY, JSON.stringify(boeken))
+async function laad() {
+  try {
+    const r = await fetch(API)
+    if (!r.ok) throw new Error(r.status)
+    boeken = await r.json()
+    fout = ''
+  } catch {
+    fout = 'Kan de leeslijst niet laden.'
+  }
+  teken()
 }
+
+async function stuur(method, url, body) {
+  const r = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (!r.ok) fout = 'Opslaan mislukt, probeer opnieuw.'
+  await laad()
+}
+
+const ontsnap = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
 function teken() {
   const open = boeken.filter((b) => !b.gelezen).length
@@ -27,37 +45,34 @@ function teken() {
       <input name="auteur" placeholder="Auteur" />
       <button>Toevoegen</button>
     </form>
+    ${fout ? `<p class="fout">${fout}</p>` : ''}
     <ul>
       ${boeken
         .map(
-          (b, i) => `
+          (b) => `
         <li class="${b.gelezen ? 'klaar' : ''}">
-          <label><input type="checkbox" data-i="${i}" ${b.gelezen ? 'checked' : ''}/>
-          <span><strong>${b.titel}</strong><em>${b.auteur || ''}</em></span></label>
-          <button class="weg" data-weg="${i}" aria-label="Verwijder">×</button>
+          <label><input type="checkbox" data-id="${b.id}" ${b.gelezen ? 'checked' : ''}/>
+          <span><strong>${ontsnap(b.titel)}</strong><em>${ontsnap(b.auteur)}</em></span></label>
+          <button class="weg" data-weg="${b.id}" aria-label="Verwijder">×</button>
         </li>`
         )
         .join('')}
     </ul>
-    <footer>Live gezet met Vercel · Vibe coding lab, les 4</footer>
+    <footer>Bewaard in Neon Postgres via Vercel · Vibe coding lab, les 5</footer>
   `
 }
 
 app.addEventListener('submit', (e) => {
   e.preventDefault()
   const f = new FormData(e.target)
-  boeken.push({ titel: f.get('titel'), auteur: f.get('auteur'), gelezen: false })
-  bewaar()
-  teken()
+  stuur('POST', API, { titel: f.get('titel'), auteur: f.get('auteur') })
 })
 
 app.addEventListener('click', (e) => {
-  const i = e.target.dataset.i ?? e.target.dataset.weg
-  if (i === undefined) return
-  if (e.target.dataset.weg !== undefined) boeken.splice(i, 1)
-  else boeken[i].gelezen = e.target.checked
-  bewaar()
-  teken()
+  const { id, weg } = e.target.dataset
+  if (weg) stuur('DELETE', `${API}?id=${weg}`)
+  else if (id) stuur('PATCH', `${API}?id=${id}`, { gelezen: e.target.checked })
 })
 
 teken()
+laad()
