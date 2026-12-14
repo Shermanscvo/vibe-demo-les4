@@ -28,7 +28,7 @@ npm i -g vercel        # eenmalig
 vercel link            # koppel deze map aan het Vercel-project
 vercel env pull        # haalt DATABASE_URL op in .env.local (staat in .gitignore)
 npm install
-npm run dev            # vercel dev: site + /api samen
+vercel dev             # site + /api samen (gewoon `npm run dev` kent /api niet)
 ```
 
 ## Schema wijzigen
