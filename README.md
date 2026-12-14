@@ -16,7 +16,7 @@ Demo-app voor het Vibe coding lab.
 
 ## Databank koppelen in Vercel
 
-1. Vercel-project → **Storage** → **Create Database** → **Neon** (Free plan), regio Frankfurt.
+1. Vercel-project → **Storage** → **Create Database** → **Neon** (Free plan), regio Frankfurt (eu-central-1). `vercel.json` zet de functies ook in Frankfurt (`fra1`), dicht bij de databank.
 2. Koppel aan dit project, vink bij "Create database branch for deployment" **Preview** aan.
 3. Vercel zet zelf `DATABASE_URL` en `DATABASE_URL_UNPOOLED` als environment variables.
 4. Opnieuw deployen. Het build command `npm run build` voert eerst `drizzle-kit migrate` uit, daarna `vite build`.
